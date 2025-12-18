@@ -68,8 +68,11 @@ EOF
     chown -R "${USER}":"${USER}" /home/"${USER}"/.config
 
     # Setting timezone to $TIMEZONE
-    timedatectl set-timezone $TIMEZONE
-    timedatectl set-ntp true
+    echo -e "Preparing script for setting timezone to ${TIMEZONE}"
+    sed -i -e "1a# Setting pre-defined timezone" \
+           -e "1asudo timedatectl set-timezone ${TIMEZONE}" \
+           -e "1asudo timedatectl set-ntp true" \
+           -e "1a\ " /usr/local/sbin/ronin-setup.sh
 
     # Generating $LOCALE locale
     sed -i "s/#$LOCALE/$LOCALE/" /etc/locale.gen
