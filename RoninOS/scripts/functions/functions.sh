@@ -42,7 +42,7 @@ _assert_board_argument() {
 #
 _assert_board_support() {
     local board="$1"
-    if [[ ! "${board}" =~ ^(rockpro64|rock-5b-plus|rpi4b)$ ]]; then
+    if [[ ! "${board}" =~ ^(rockpro64|rock-5b-plus|rpi4b|uefi-x86)$ ]]; then
         _print_error_message "Unsupported argument ${board}, the supported arguments are rock-5b-plus, rockpro64, rpi4b!"
         return 1
     fi
