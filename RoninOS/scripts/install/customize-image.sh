@@ -301,6 +301,7 @@ main(){
     apt-get update
     apt-get install -y build-essential man-db git avahi-daemon nginx fail2ban net-tools htop unzip wget ufw rsync jq python3 python3-pip pipenv gdisk gcc curl apparmor ca-certificates gnupg lsb-release sysstat bc netcat-openbsd nvme-cli
     apt-get install -y tor/bookworm-backports #install 0.4.7.x tor
+    apt-get install -y mc glances traceroute linux-sysctl-defaults
 
     cp -Rv /tmp/overlay/RoninOS/overlays/RoninOS/usr/* /usr/
     cp -Rv /tmp/overlay/RoninOS/overlays/RoninOS/etc/* /etc/
