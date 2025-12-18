@@ -13,7 +13,7 @@ ip route get 1 2>/dev/null || exit 1
 
 ip_current=$(ip route get 1 | awk '{print $7}')
 interface_current=$(ip route get 1 | awk '{print $5}')
-network_current="$(ip route | grep $interface_current | grep -v default | grep kernel | awk '{print $1}')"
+network_current=$(ip route | grep $interface_current | grep $ip_current | awk '{print $1}')
 ronin_data_dir=$1
 ronin_username=$2
 
