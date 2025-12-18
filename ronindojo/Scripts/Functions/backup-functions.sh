@@ -29,42 +29,84 @@ _load_user_conf
 # Current pitfalls:
 # - adding multiple sdX devices, messing with the expectation it should be the first next increment on the device numbering
 #
+# New features:
+# - absolutely make sure that not the boot drive is chosen as the new backup drive
+# - test for whole device, instead of partition, to cover also raw and unformatted backup drives being plugged in
+# - added case for two sata devices present (practically remedies above-mentioned pitfall)
+# - did the same for case of two nvme drives present; it's not very elegant, but makes the system now pretty much safe to also run on x86 with various drive combinations
+
 _locate_backup_device() {
     backup_storage_device=""
     backup_storage_partition=""
+    boot_partition="$(df /boot --output=source | grep /dev)"
+    boot_device="/dev/""$(lsblk -no pkname ${boot_partition})"
 
     if [ "${blockdata_storage_device}" == "/dev/nvme0n1" ]; then
-        if [ -b "/dev/nvme0n2p1" ]; then
+        if [ -b "/dev/nvme0n2" ] && [ "/dev/nvme0n2" != "${boot_device}" ]; then
             backup_storage_device="/dev/nvme0n2"
             backup_storage_partition="/dev/nvme0n2p1"
-        elif [ -b "/dev/sda1" ]; then
+        elif [ -b "/dev/sda" ] && [ "/dev/sda" != "${boot_device}" ]; then
             backup_storage_device="/dev/sda"
             backup_storage_partition="/dev/sda1"
-        elif [ -b "/dev/sdb1" ]; then
+        elif [ -b "/dev/sdb" ] && [ "/dev/sdb" != "${boot_device}" ]; then
             backup_storage_device="/dev/sdb"
             backup_storage_partition="/dev/sdb1"
-        elif [ -b "/dev/sdc1" ]; then
+        elif [ -b "/dev/sdc" ] && [ "/dev/sdc" != "${boot_device}" ]; then
             backup_storage_device="/dev/sdc"
             backup_storage_partition="/dev/sdc1"
         else
             _print_message "No backup device found after trying nvme0n2, sda, sdb, sdc."
             return 1
         fi
-    elif [ "${blockdata_storage_device}" == "/dev/sda" ]; then
-        if [ -b "/dev/nvme0n1p1" ]; then
+    elif [ "${blockdata_storage_device}" == "/dev/nvme0n2" ]; then
+        if [ -b "/dev/nvme0n1" ] && [ "/dev/nvme0n1" != "${boot_device}" ]; then
             backup_storage_device="/dev/nvme0n1"
             backup_storage_partition="/dev/nvme0n1p1"
-        elif [ -b "/dev/sdb1" ]; then
+        elif [ -b "/dev/sda" ] && [ "/dev/sda" != "${boot_device}" ]; then
+            backup_storage_device="/dev/sda"
+            backup_storage_partition="/dev/sda1"
+        elif [ -b "/dev/sdb" ] && [ "/dev/sdb" != "${boot_device}" ]; then
             backup_storage_device="/dev/sdb"
             backup_storage_partition="/dev/sdb1"
-        elif [ -b "/dev/sdc1" ]; then
+        elif [ -b "/dev/sdc" ] && [ "/dev/sdc" != "${boot_device}" ]; then
             backup_storage_device="/dev/sdc"
             backup_storage_partition="/dev/sdc1"
-        elif [ -b "/dev/sdd1" ]; then
+        else
+            _print_message "No backup device found after trying nvme0n1, sda, sdb, sdc."
+            return 1
+        fi        
+    elif [ "${blockdata_storage_device}" == "/dev/sda" ]; then
+        if [ -b "/dev/nvme0n1" ] && [ "/dev/nvme0n1" != "${boot_device}" ]; then
+            backup_storage_device="/dev/nvme0n1"
+            backup_storage_partition="/dev/nvme0n1p1"
+        elif [ -b "/dev/sdb" ] && [ "/dev/sdb" != "${boot_device}" ]; then
+            backup_storage_device="/dev/sdb"
+            backup_storage_partition="/dev/sdb1"
+        elif [ -b "/dev/sdc" ] && [ "/dev/sdc" != "${boot_device}" ]; then
+            backup_storage_device="/dev/sdc"
+            backup_storage_partition="/dev/sdc1"
+        elif [ -b "/dev/sdd" ] && [ "/dev/sdd" != "${boot_device}" ]; then
             backup_storage_device="/dev/sdd"
             backup_storage_partition="/dev/sdd1"
         else
             _print_message "No backup device found after trying nvme0n1, sdb, sdc, sdd."
+            return 1
+        fi
+    elif [ "${blockdata_storage_device}" == "/dev/sdb" ]; then
+        if [ -b "/dev/nvme0n1" ] && [ "/dev/nvme0n1" != "${boot_device}" ]; then
+            backup_storage_device="/dev/nvme0n1"
+            backup_storage_partition="/dev/nvme0n1p1"
+        elif [ -b "/dev/sda" ] && [ "/dev/sda" != "${boot_device}" ]; then
+            backup_storage_device="/dev/sda"
+            backup_storage_partition="/dev/sda1"
+        elif [ -b "/dev/sdc" ] && [ "/dev/sdc" != "${boot_device}" ]; then
+            backup_storage_device="/dev/sdc"
+            backup_storage_partition="/dev/sdc1"
+        elif [ -b "/dev/sdd" ] && [ "/dev/sdd" != "${boot_device}" ]; then
+            backup_storage_device="/dev/sdd"
+            backup_storage_partition="/dev/sdd1"
+        else
+            _print_message "No backup device found after trying nvme0n1, sda, sdc, sdd."
             return 1
         fi
     else
