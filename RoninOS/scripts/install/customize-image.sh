@@ -81,9 +81,6 @@ EOF
     # Setting keyboard layout
     sed -i "s/XKBLAYOUT.*/XKBLAYOUT=\"$KEYMAP\"/" /etc/default/keyboard
 
-    # Resizing partition
-    resize-fs
-
     # Configuration complete. Cleaning up
     #rm /root/.bash_profile
 
