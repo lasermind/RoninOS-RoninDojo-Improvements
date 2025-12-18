@@ -78,18 +78,11 @@ EOF
     sed -i "s/#$LOCALE/$LOCALE/" /etc/locale.gen
     locale-gen
 
-    if [ -f /etc/sway/inputs/default-keyboard ]; then
-        sed -i "s/us/$KEYMAP/" /etc/sway/inputs/default-keyboard
-
-        if [ "$KEYMAP" = "uk" ]; then
-            sed -i "s/uk/gb/" /etc/sway/inputs/default-keyboard
-        fi
-    fi
+    # Setting keyboard layout
+    sed -i "s/XKBLAYOUT.*/XKBLAYOUT=\"$KEYMAP\"/" /etc/default/keyboard
 
     # Resizing partition
     resize-fs
-
-    loadkeys "$KEYMAP"
 
     # Configuration complete. Cleaning up
     #rm /root/.bash_profile
