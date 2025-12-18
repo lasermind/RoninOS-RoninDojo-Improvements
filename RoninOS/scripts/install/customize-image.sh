@@ -101,7 +101,16 @@ EOF
     # Enable passwordless sudo
     sed -i '/ronindojo/s/ALL) ALL/ALL) NOPASSWD:ALL/' /etc/sudoers # change to no password
 
-    echo -e "domain .local\nnameserver 1.1.1.1\nnameserver 1.0.0.1" >> /etc/resolv.conf
+    # Prepare to edit resolv.conf to set system-wide DNS (Quad9, OpenDNS) during firstrun
+    sed -i -e "1a\ " \
+           -e "1a# Edit resolv.conf to set system-wide DNS" \
+           -e "1asudo sed -i '/^search/d' /etc/resolv.conf" \
+           -e "1asudo sed -i '/^nameserver/d' /etc/resolv.conf" \
+           -e "1asudo sed -i '\$asearch local' /etc/resolv.conf" \
+           -e "1asudo sed -i '\$adomain .local' /etc/resolv.conf" \
+           -e "1asudo sed -i '\$anameserver 9.9.9.9' /etc/resolv.conf" \
+           -e "1asudo sed -i '\$anameserver 208.67.222.222' /etc/resolv.conf" \
+           -e "1a\ " /usr/local/sbin/ronin-setup.sh
 
     # Setup logs for outputs
     mkdir -p /home/ronindojo/.logs
