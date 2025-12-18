@@ -61,8 +61,8 @@ test -f "${ronin_user_conf}" || cp "${ronin_example_user_conf}" "${ronin_user_co
 
 test -h "${ronin_bin_path}" || sudo ln -sf "${ronin_file}" "${ronin_bin_path}"
 
-echo -e "${ronin_logo}\n" >> "${ronin_user_home}/.bashrc"
-echo -e "ronin\n" >> "${ronin_user_home}/.bashrc"
+echo -e "\n${ronin_logo}" >> "${ronin_user_home}/.profile"
+echo -e "ronin" >> "${ronin_user_home}/.profile"
 test -f /etc/motd && sudo rm /etc/motd
 
 
