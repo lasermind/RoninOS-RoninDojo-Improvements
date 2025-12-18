@@ -20,7 +20,6 @@ ROOTPASSWORD="$(tr -dc 'a-zA-Z0-9' </dev/urandom | head -c'21')"
 FULLNAME="RoninDojo"
 TIMEZONE="UTC"
 LOCALE="en_US.UTF-8"
-HOSTNAME="RoninDojo"
 KEYMAP="us"
 
 _create_oem_install() {
@@ -84,9 +83,6 @@ EOF
             sed -i "s/uk/gb/" /etc/sway/inputs/default-keyboard
         fi
     fi
-
-    # Setting hostname to $HOSTNAME
-    hostnamectl set-hostname $HOSTNAME
 
     # Resizing partition
     resize-fs
