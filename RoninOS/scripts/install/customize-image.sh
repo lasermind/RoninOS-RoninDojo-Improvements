@@ -28,7 +28,7 @@ _create_oem_install() {
     chpasswd <<<"root:$ROOTPASSWORD"
 
     # Adding user $USER
-    useradd -m -G wheel,sys,audio,input,video,storage,lp,network,users,power -s /bin/bash ronindojo
+    useradd -m -G sys,audio,input,video,lp,users -s /bin/bash ronindojo
 
     # Check if /home/ronindojo exists and is owned by ronindojo
     if [ ! -d /home/ronindojo ]; then
