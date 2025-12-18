@@ -286,6 +286,54 @@ _service_checks(){
     set -x
 }
 
+# Should RoninOS image need to be compiled with a static IP preset
+# Uncomment _prep_static_interface_ipv4_subnet_gateway_dns() function in main() to make use of this
+# Set your values in main() as parameters, they will then be translated to netplan yaml
+_prep_static_interface_ipv4_subnet_gateway_dns(){
+
+    echo -e "Preparing network settings: interface, static IPv4, subnet, gateway, DNS"
+
+    # Fetch settings from parameters
+    IF=$1
+    IPv4=$2
+    SUBNET=$3
+    GATEWAY=$4
+    DNS=$5
+
+    # Delete all existing netplan defaults
+    rm /etc/netplan/*.yaml
+
+    # Write new netplan file
+    echo " "
+    tee "/etc/netplan/10-ronindojo-static-ip.yaml" <<EOF
+network:
+  version: 2
+  renderer: networkd
+  ethernets:
+    ${IF}:
+      dhcp4: false
+      dhcp6: false
+      link-local: [ ]
+      addresses:
+        - ${IPv4}/${SUBNET}
+      routes:
+        - to: 0.0.0.0/0
+          via: ${GATEWAY}
+      nameservers:
+        addresses: [ ${DNS} ]
+EOF
+
+    # Set file permissions so that netplan does not complain
+    chmod 600 /etc/netplan/10-ronindojo-static-ip.yaml
+
+    # Prepare to edit resolv.conf to set provided DNS
+   	sed -i -e "1a\ " \
+           -e "1a# Edit resolv.conf to set system-wide custom DNS" \
+           -e "1asudo sed -i '/^nameserver/d' /etc/resolv.conf" \
+           -e "1asudo sed -i '\$anameserver ${DNS}' /etc/resolv.conf" \
+           -e "1a\ " /usr/local/sbin/ronin-setup.sh
+}
+
 #
 # This main function installs all required packages needed for RoninDojo
 # and copies the repos to appropriate locations. Then runs all the functions defined above.
@@ -318,6 +366,7 @@ main(){
     _create_oem_install
 
     # Prep to avoid downloads on 1st boot so RoninUI becomes available for login faster
+    #_prep_static_interface_ipv4_subnet_gateway_dns eno1 192.168.0.21 24 192.168.0.1 9.9.9.9  # Use this, if static IP is needed
     _prep_npm
     _prep_docker
     _prep_tor
